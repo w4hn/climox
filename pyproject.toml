@@ -13,6 +13,7 @@ dependencies = [
     "paramiko>=5.1.0",
     "proxmoxer>=2.3.0",
     "requests>=2.34.2",
+    "requests-toolbelt>=1.0.0",
     "typer>=0.30.1",
     "typing>=3.10.0.0",
 ]

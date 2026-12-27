@@ -1,4 +1,5 @@
 from enum import Enum
+from proxmoxer import ProxmoxAPI
 
 
 class LXCStatus(Enum):
@@ -45,6 +46,8 @@ class LXC:
     def __eq__(self, other) -> bool:
         if isinstance(other, LXC):
             return self.id == other.id
+        if isinstance(other, str):
+            return self.name == other
         return self.id == other
 
     def __lt__(self, other) -> bool:
@@ -75,3 +78,29 @@ class QEMU:
 
     def __repr__(self) -> str:
         return f"{self.id}: {self.name} => {self.status}"
+
+
+def get_pvenode(proxmox: ProxmoxAPI) -> PVENode:
+    for pve_node in proxmox.nodes.get():
+        lxc_containers: list[LXC] = []
+        lxc_qemu: list[QEMU] = []
+        for container in proxmox.nodes(pve_node["node"]).lxc.get():
+            # TODO: check if container has "tags"
+            # --> currently fails on new deployed containers as they don't
+            # have the tags key yet
+            new_container = LXC(
+                    container['vmid'],
+                    container['name'],
+                    container['status'],
+                    container['tags']
+                    )
+            lxc_containers.append(new_container)
+        for qemu in proxmox.nodes(pve_node["node"]).qemu.get():
+            new_qemu = QEMU(
+                    qemu['vmid'],
+                    qemu['name'],
+                    qemu['status'],
+                    )
+            lxc_qemu.append(new_qemu)
+        pve_node = PVENode(pve_node["node"], lxc_containers, lxc_qemu)
+    return pve_node
