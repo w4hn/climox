@@ -19,8 +19,12 @@ class PVENode:
 
     def __repr__(self) -> str:
         print = self.name
+        print += "\n----- containers -----"
         for container in sorted(self.containers):
             print += "\n" + container.__repr__()
+        print += "\n------- qemus --------"
+        for qemu in sorted(self.qemu):
+            print += "\n" + qemu.__repr__()
         return print
 
 
@@ -29,14 +33,18 @@ class LXC:
             self,
             id: str,
             name: str,
-            status: LXCStatus
+            status: LXCStatus,
+            tags: None | str = None,
             ) -> None:
         self.id = id
         self.name = name
         self.status = status
+        self.tags = tags
 
     def __eq__(self, other) -> bool:
-        return self.id == other.id
+        if isinstance(other, LXC):
+            return self.id == other.id
+        return self.id == other
 
     def __lt__(self, other) -> bool:
         return self.id < other.id
@@ -55,3 +63,14 @@ class QEMU:
         self.id = id
         self.name = name
         self.status = status
+
+    def __eq__(self, other) -> bool:
+        if isinstance(other, LXC):
+            return self.id == other.id
+        return self.id == other
+
+    def __lt__(self, other) -> bool:
+        return self.id < other.id
+
+    def __repr__(self) -> str:
+        return f"{self.id}: {self.name} => {self.status}"
