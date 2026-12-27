@@ -1,0 +1,57 @@
+from enum import Enum
+
+
+class LXCStatus(Enum):
+    STOPPEND = "stopped"
+    RUNNING = "running"
+
+
+class PVENode:
+    def __init__(
+            self,
+            name: str,
+            containers: None | list["LXC"] = None,
+            qemu: None | list["QEMU"] = None
+            ) -> None:
+        self.name = name
+        self.containers = containers
+        self.qemu = qemu
+
+    def __repr__(self) -> str:
+        print = self.name
+        for container in sorted(self.containers):
+            print += "\n" + container.__repr__()
+        return print
+
+
+class LXC:
+    def __init__(
+            self,
+            id: str,
+            name: str,
+            status: LXCStatus
+            ) -> None:
+        self.id = id
+        self.name = name
+        self.status = status
+
+    def __eq__(self, other) -> bool:
+        return self.id == other.id
+
+    def __lt__(self, other) -> bool:
+        return self.id < other.id
+
+    def __repr__(self) -> str:
+        return f"{self.id}: {self.name} => {self.status}"
+
+
+class QEMU:
+    def __init__(
+            self,
+            id: str,
+            name: str,
+            status: LXCStatus
+            ) -> None:
+        self.id = id
+        self.name = name
+        self.status = status

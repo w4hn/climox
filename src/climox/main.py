@@ -1,23 +1,18 @@
 import typer
-import os
-from .utils.show import list_containers
-from proxmoxer import ProxmoxAPI
 
-app = typer.Typer()
-
-proxmox = ProxmoxAPI(
-        host="192.168.1.118",
-        user="root@pam",
-        password=os.environ.get("PROXMOX_PASSWORD"),
-        verify_ssl=False
-    )
+from .commands.list_ import app as list_app
 
 
-@app.command()
-def update():
-    pass
+app = typer.Typer(no_args_is_help=True)
+app.add_typer(list_app, name="list")
 
 
-@app.command()
-def show():
-    list_containers(proxmox)
+@app.callback()
+def main():
+    """
+    A cli tool to update your Proxmox containers
+    """
+
+
+if __name__ == "__main__":
+    app()
