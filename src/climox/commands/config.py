@@ -6,11 +6,11 @@ app = typer.Typer()
 
 proxmox = ProxmoxAPI(
         host="192.168.1.118",
-        user="root@pam",
-        # backend="ssh_paramiko",
+        user="root",
+        backend="ssh_paramiko",
         # sudo=True,
-        password=os.environ.get("PROXMOX_PASSWORD"),
-        verify_ssl=False
+        # password=os.environ.get("PROXMOX_PASSWORD"),
+        # verify_ssl=False
     )
 
 

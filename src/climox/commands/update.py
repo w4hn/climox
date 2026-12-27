@@ -17,12 +17,17 @@ def container(
 
 
 @app.callback(invoke_without_command=True)
-def main(ctx: typer.Context):
+def main(
+        ctx: typer.Context,
+        exclude_ids: Annotated[None | list[int], typer.Option()] = None,
+        ) -> None:
     """
-    updates existing nodes and containers
+    updates existing nodes and containers no command updates all running containers
     """
-    if ctx.invoked_subcommand is None:
-        pass
+    if ctx.invoked_subcommand is not None:
+        return
+    test = proxmox.exec(id)
+    print(test)
 
 
 if __name__ == "__main__":

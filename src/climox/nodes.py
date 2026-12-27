@@ -54,7 +54,7 @@ class LXC:
         return self.id < other.id
 
     def __repr__(self) -> str:
-        return f"{self.id}: {self.name} => {self.status}"
+        return f"{self.id}: {self.status} => {self.name}"
 
 
 class QEMU:
@@ -77,7 +77,7 @@ class QEMU:
         return self.id < other.id
 
     def __repr__(self) -> str:
-        return f"{self.id}: {self.name} => {self.status}"
+        return f"{self.id}: {self.status} => {self.name}"
 
 
 def get_pvenode(proxmox: ProxmoxAPI) -> PVENode:

@@ -13,9 +13,11 @@ def main(ctx: typer.Context):
     """
     lists existing nodes and containers
     """
-    if ctx.invoked_subcommand is None:
-        node: list[PVENode] = get_pvenode(proxmox)
-        print(node)
+    if ctx.invoked_subcommand is not None:
+        return
+
+    node: list[PVENode] = get_pvenode(proxmox)
+    print(node)
 
 
 @app.command()
