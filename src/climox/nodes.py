@@ -18,13 +18,14 @@ class PVENode:
         self.qemu = qemu
 
     def __repr__(self) -> str:
-        print = self.name
-        print += "\n----- containers -----"
+        print = f"node: {self.name}"
+        print += "\n\t_______________________________"
         for container in sorted(self.containers):
-            print += "\n" + container.__repr__()
-        print += "\n------- qemus --------"
+            print += "\n\t" + container.__repr__()
+        print += "\n\t_______________________________"
         for qemu in sorted(self.qemu):
-            print += "\n" + qemu.__repr__()
+            print += "\n\t" + qemu.__repr__()
+        print += "\n\t_______________________________"
         return print
 
 

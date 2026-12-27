@@ -1,10 +1,11 @@
 import os
 import typer
+from rich import print
 from proxmoxer import ProxmoxAPI
 from ..nodes import PVENode, LXC, QEMU
 
 
-app = typer.Typer(invoke_without_command=True)
+app = typer.Typer()
 
 proxmox = ProxmoxAPI(
         host="192.168.1.118",
@@ -21,20 +22,18 @@ def main():
     """
     lists existing nodes and containers
     """
-    node: list[PVENode] = get_pvenode(proxmox)
-    print(node)
+   # node: list[PVENode] = get_pvenode(proxmox)
+   # print(node)
 
 
 @app.command()
-def container(
-        pve_node: str,
-        container_id: None | str,
-        ):
+def container(pve_node: str, container_id: int) -> None:
     node: list[PVENode] = get_pvenode(proxmox)
     if container_id not in node.containers:
         raise ValueError("invalid container id")
-    return print(node.containers.container_id)
-
+    for container in node.containers:
+        if container_id == container:
+            print(container)
 
 
 def get_pvenode(proxmox: ProxmoxAPI) -> PVENode:
@@ -42,11 +41,14 @@ def get_pvenode(proxmox: ProxmoxAPI) -> PVENode:
         lxc_containers: list[LXC] = []
         lxc_qemu: list[QEMU] = []
         for container in proxmox.nodes(pve_node["node"]).lxc.get():
+            # TODO: check if container has "tags"
+            # --> currently fails on new deployed containers as they don't
+            # have the tags key yet
             new_container = LXC(
                     container['vmid'],
                     container['name'],
                     container['status'],
-                    #container['tags']
+                    container['tags']
                     )
             lxc_containers.append(new_container)
         for qemu in proxmox.nodes(pve_node["node"]).qemu.get():
