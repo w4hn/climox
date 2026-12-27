@@ -17,23 +17,25 @@ proxmox = ProxmoxAPI(
     )
 
 
-@app.callback()
-def main():
+@app.callback(invoke_without_command=True)
+def main(ctx: typer.Context):
     """
     lists existing nodes and containers
     """
-   # node: list[PVENode] = get_pvenode(proxmox)
-   # print(node)
+    if ctx.invoked_subcommand is None:
+        node: list[PVENode] = get_pvenode(proxmox)
+        print(node)
 
 
 @app.command()
-def container(pve_node: str, container_id: int) -> None:
+def container(pve_node: str, container_ids: list[int]) -> None:
     node: list[PVENode] = get_pvenode(proxmox)
-    if container_id not in node.containers:
-        raise ValueError("invalid container id")
-    for container in node.containers:
-        if container_id == container:
-            print(container)
+    for container_id in container_ids:
+        if container_id not in node.containers:
+            raise ValueError("invalid container id")
+        for container in node.containers:
+            if container_id == container:
+                print(container)
 
 
 def get_pvenode(proxmox: ProxmoxAPI) -> PVENode:
