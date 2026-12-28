@@ -1,11 +1,9 @@
-import typer
-import os
-from rich import print
 from typing import Annotated
-from .config import proxmox
-from ..nodes import PVENode, LXC, QEMU
-from ..ssh_paramiko import SSHExecResponse, SSHSession
 
+import typer
+from rich import print
+
+from ..ssh_paramiko import SSHExecResponse, SSHSession
 
 app = typer.Typer()
 
@@ -27,9 +25,10 @@ def main(
     """
     if ctx.invoked_subcommand is not None:
         return
-    prox = SSHSession("192.168.1.118", user="root")
+    prox = SSHSession("192.168.1.111", user="root")
     test: SSHExecResponse = prox.exec("echo hello")
     print(test)
+
 
 if __name__ == "__main__":
     app()

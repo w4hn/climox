@@ -1,9 +1,10 @@
+from typing import Annotated
+
 import typer
 from rich import print
-from typing import Annotated
-from .config import proxmox
-from ..nodes import PVENode, LXC, QEMU, get_pvenode
 
+from ..nodes import PVENode, get_pvenode
+from .config import proxmox
 
 app = typer.Typer()
 

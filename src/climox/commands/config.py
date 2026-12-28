@@ -1,4 +1,3 @@
-import os
 import typer
 from proxmoxer import ProxmoxAPI
 

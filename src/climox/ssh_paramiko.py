@@ -1,5 +1,31 @@
-import paramiko
 import os
+
+import paramiko
+
+
+class SSHExecResponse:
+    def __init__(
+            self,
+            stdout: str,
+            stderr: str,
+            exit_status: int
+            ) -> None:
+        self.stdout = stdout
+        self.stderr = stderr
+        self.exit_status = exit_status
+
+    def __repr__(self):
+        display = ""
+        if self.stdout:
+            display += self.stdout + "\n"
+        if self.stderr:
+            display += self.stderr + "\n"
+        if self.exit_status == 0:
+            display += "Success"
+        else:
+            display += "Failed"
+
+        return display
 
 
 class SSHSession:
@@ -11,7 +37,7 @@ class SSHSession:
             private_key_file: None | str = None,
             timeout: int = 5,
             port: int = 22
-                ) -> None:
+            ) -> None:
         self.host = host
         self.user = user
         self.password = password
@@ -43,7 +69,7 @@ class SSHSession:
 
         return ssh_client
 
-    def exec(self, command):
+    def exec(self, command) -> SSHExecResponse:
         session = self.ssh_client.get_transport().open_session()
         session.exec_command(command)
         stdout = session.makefile("rb", -1).read().decode()
@@ -51,22 +77,3 @@ class SSHSession:
         exit_status = session.recv_exit_status()
         session.close()
         return SSHExecResponse(stdout, stderr, exit_status)
-
-
-class SSHExecResponse:
-    def __init__(
-            self,
-            stdout: str,
-            stderr: str,
-            exit_status: int
-            ) -> None:
-        self.stdout = stdout
-        self.stderr = stderr
-        self.exit_status = exit_status
-
-    def __repr__(self):
-        display = ""
-        display += self.stdout + "\n"
-        display += self.stderr + "\n"
-        display += str(self.exit_status)
-        return display
