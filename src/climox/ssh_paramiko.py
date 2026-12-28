@@ -18,7 +18,7 @@ class SSHExecResponse:
         display = ""
         if self.stdout:
             display += self.stdout + "\n"
-        if self.stderr:
+        if self.stderr != "":
             display += self.stderr + "\n"
         if self.exit_status == 0:
             display += "Success"
@@ -77,3 +77,6 @@ class SSHSession:
         exit_status = session.recv_exit_status()
         session.close()
         return SSHExecResponse(stdout, stderr, exit_status)
+
+    def close(self) -> None:
+        return self.ssh_client.close()

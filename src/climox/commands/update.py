@@ -1,18 +1,35 @@
 from typing import Annotated
 
 import typer
-from rich import print
 
+from ..nodes import LXC, PVENode, get_pvenode
 from ..ssh_paramiko import SSHExecResponse, SSHSession
+from .config import proxmox
 
 app = typer.Typer()
 
 
+@app.command()
 def container(
         node: Annotated[str, typer.Argument()],
         ids: Annotated[list[int], typer.Argument()],
         ) -> None:
-    pass
+    nodes = get_pvenode(proxmox)
+    relevant_node: None | PVENode = None
+    for pve_node in nodes:
+        if pve_node.name == node:
+            relevant_node = pve_node
+    if not relevant_node:
+        raise ValueError("invalid node")
+
+    for container_id in ids:
+        for container in relevant_node.containers:
+            if container.id == container_id and container.is_running():
+                prox = establish_ssh_connection(container)
+                response = update_container(prox, container)
+                print(response)
+                return
+    print("invalid container id or container is stopped")
 
 
 @app.callback(invoke_without_command=True)
@@ -25,9 +42,34 @@ def main(
     """
     if ctx.invoked_subcommand is not None:
         return
-    prox = SSHSession("192.168.1.111", user="root")
-    test: SSHExecResponse = prox.exec("echo hello")
-    print(test)
+
+    nodes = get_pvenode(proxmox)
+
+    for node in nodes:
+        for container in node.containers:
+            if not container.ip_address:
+                continue
+            prox = establish_ssh_connection(container)
+            response = update_container(prox, container)
+            print(response)
+            prox.close()
+
+
+def establish_ssh_connection(container: LXC) -> SSHSession:
+    try:
+        return SSHSession(container.ip_address, user="root")
+    except ConnectionError as exc:
+        raise RuntimeError(f"Failed to connect to host {container.id}") from exc
+
+
+def update_container(ssh_session: SSHSession, container: LXC) -> SSHExecResponse:
+    match container.ostype:
+        case "debian":
+            return ssh_session.exec("apt update && apt upgrade -y")
+        case "ubuntu":
+            return ssh_session.exec("apt update && apt upgrade -y")
+        case _:
+            return f"update not implemented for {container.ostype}"
 
 
 if __name__ == "__main__":

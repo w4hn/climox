@@ -37,13 +37,15 @@ class LXC:
             id: str,
             name: str,
             status: LXCStatus,
-            ip_adress: None | str = None,
+            ip_address: None | str = None,
+            ostype: None | str = None,
             tags: None | str = None,
             ) -> None:
         self.id = id
         self.name = name
         self.status = status
-        self.ip_adress = ip_adress
+        self.ip_address = ip_address
+        self.ostype = ostype
         self.tags = self._tags_to_list(tags)
 
     def _tags_to_list(self, tags) -> None | list[str]:
@@ -51,6 +53,9 @@ class LXC:
             return None
         tags_list = tags.split(";")
         return tags_list
+
+    def is_running(self) -> bool:
+        return self.status == "running"
 
     def __eq__(self, other) -> bool:
         if isinstance(other, LXC):
@@ -63,7 +68,7 @@ class LXC:
         return self.id < other.id
 
     def __repr__(self) -> str:
-        return f"{self.id}: {self.status} => {self.name} - {self.ip_adress} | {self.tags}"
+        return f"{self.id}: {self.status} => {self.name} - {self.ip_address} | {self.tags}"
 
 
 class QEMU:
@@ -100,15 +105,18 @@ def get_pvenode(proxmox: ProxmoxAPI) -> list[PVENode]:
                 tags = container['tags']
             except KeyError:
                 tags = None
+            config = proxmox.nodes(pve_node["node"]).lxc(container["vmid"]).config.get()
+            os = config["ostype"]
             new_container = LXC(
                     container['vmid'],
                     container['name'],
                     container['status'],
+                    ostype=os,
                     tags=tags,
                     )
             if new_container.status == "running":
                 interfaces = proxmox.nodes(pve_node["node"]).lxc(container["vmid"]).interfaces.get()
-                new_container.ip_adress = interfaces[1]["inet"].split("/")[0]
+                new_container.ip_address = interfaces[1]["inet"].split("/")[0]
 
             lxc_containers.append(new_container)
 
