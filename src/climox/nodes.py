@@ -63,7 +63,7 @@ class LXC:
         return self.id < other.id
 
     def __repr__(self) -> str:
-        return f"{self.id}: {self.status} => {self.name}" # - {self.tags} | {self.ip_adress}"
+        return f"{self.id}: {self.status} => {self.name} - {self.ip_adress} | {self.tags}"
 
 
 class QEMU:
@@ -100,14 +100,16 @@ def get_pvenode(proxmox: ProxmoxAPI) -> list[PVENode]:
                 tags = container['tags']
             except KeyError:
                 tags = None
-            #interfaces = proxmox.nodes(pve_node["node"]).lxc(container["vmid"]).interfaces.get()
-            #print(interfaces["data"])
             new_container = LXC(
                     container['vmid'],
                     container['name'],
                     container['status'],
                     tags=tags,
                     )
+            if new_container.status == "running":
+                interfaces = proxmox.nodes(pve_node["node"]).lxc(container["vmid"]).interfaces.get()
+                new_container.ip_adress = interfaces[1]["inet"].split("/")[0]
+
             lxc_containers.append(new_container)
 
         for qemu in proxmox.nodes(pve_node["node"]).qemu.get():
