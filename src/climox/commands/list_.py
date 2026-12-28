@@ -17,8 +17,9 @@ def main(ctx: typer.Context):
     if ctx.invoked_subcommand is not None:
         return
 
-    node: list[PVENode] = get_pvenode(proxmox)
-    print(node)
+    nodes: list[PVENode] = get_pvenode(proxmox)
+    for node in nodes:
+        print(node)
 
 
 @app.command()
@@ -34,7 +35,7 @@ def container(
     if ids is None:
         if name in node.containers:
             for container in node.containers:
-                if name == container:
+                if name == container.name:
                     print(container)
                     return
         else:

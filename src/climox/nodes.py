@@ -37,12 +37,20 @@ class LXC:
             id: str,
             name: str,
             status: LXCStatus,
+            ip_adress: None | str = None,
             tags: None | str = None,
             ) -> None:
         self.id = id
         self.name = name
         self.status = status
-        self.tags = tags
+        self.ip_adress = ip_adress
+        self.tags = self._tags_to_list(tags)
+
+    def _tags_to_list(self, tags) -> None | list[str]:
+        if not tags or tags == " ":
+            return None
+        tags_list = tags.split(";")
+        return tags_list
 
     def __eq__(self, other) -> bool:
         if isinstance(other, LXC):
@@ -55,7 +63,7 @@ class LXC:
         return self.id < other.id
 
     def __repr__(self) -> str:
-        return f"{self.id}: {self.status} => {self.name}"
+        return f"{self.id}: {self.status} => {self.name} - {self.tags} | {self.ip_adress}"
 
 
 class QEMU:
@@ -81,21 +89,26 @@ class QEMU:
         return f"{self.id}: {self.status} => {self.name}"
 
 
-def get_pvenode(proxmox: ProxmoxAPI) -> PVENode:
+def get_pvenode(proxmox: ProxmoxAPI) -> list[PVENode]:
+    nodes: list[PVENode] = []
     for pve_node in proxmox.nodes.get():
         lxc_containers: list[LXC] = []
         lxc_qemu: list[QEMU] = []
         for container in proxmox.nodes(pve_node["node"]).lxc.get():
-            # TODO: check if container has "tags"
-            # --> currently fails on new deployed containers as they don't
-            # have the tags key yet
+            # TODO: check if new container without any tags works
+            try:
+                tags = container['tags']
+            except KeyError:
+                tags = None
+            #interfaces = proxmox.nodes(pve_node["node"]).lxc(container["vmid"]).interfaces.get()
             new_container = LXC(
                     container['vmid'],
                     container['name'],
                     container['status'],
-                    container['tags']
+                    tags=tags,
                     )
             lxc_containers.append(new_container)
+
         for qemu in proxmox.nodes(pve_node["node"]).qemu.get():
             new_qemu = QEMU(
                     qemu['vmid'],
@@ -103,5 +116,8 @@ def get_pvenode(proxmox: ProxmoxAPI) -> PVENode:
                     qemu['status'],
                     )
             lxc_qemu.append(new_qemu)
+
         pve_node = PVENode(pve_node["node"], lxc_containers, lxc_qemu)
-    return pve_node
+        nodes.append(pve_node)
+
+    return nodes
