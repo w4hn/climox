@@ -1,11 +1,5 @@
-from enum import Enum
 
 from proxmoxer import ProxmoxAPI
-
-
-class LXCStatus(Enum):
-    STOPPEND = "stopped"
-    RUNNING = "running"
 
 
 class PVENode:
@@ -36,7 +30,7 @@ class LXC:
             self,
             id: str,
             name: str,
-            status: LXCStatus,
+            status: str,
             ip_address: None | str = None,
             ostype: None | str = None,
             tags: None | str = None,
@@ -68,7 +62,7 @@ class LXC:
         return self.id < other.id
 
     def __repr__(self) -> str:
-        return f"{self.id}: {self.status} => {self.name} - {self.ip_address} | {self.tags}"
+        return f"{self.id}: {self.status} => {self.name}"
 
 
 class QEMU:
@@ -76,7 +70,7 @@ class QEMU:
             self,
             id: str,
             name: str,
-            status: LXCStatus
+            status: str,
             ) -> None:
         self.id = id
         self.name = name
