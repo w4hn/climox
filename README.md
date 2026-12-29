@@ -6,13 +6,14 @@ It gets your cluster informations via the REST API with Proxmoxer and executes c
 >[!warning]
 >Climox is a learning project. Use it at your own responsibilty.
 
->[!note]
->Climox currently needs a preconfigured ssh agent to work.
 
 
 ## Install
 
+>[!note]
+>Climox currently needs a preconfigured ssh agent to work.
 Climox is still in development. 
+
 If you want to try it you will need to have [uv installed](https://docs.astral.sh/uv/getting-started/installation/).
 
 Start by cloning this repository:
