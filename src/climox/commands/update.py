@@ -77,7 +77,7 @@ def establish_ssh_connection(container: LXC) -> SSHSession:
         raise RuntimeError(f"Failed to connect to host {container.id}") from exc
 
 
-def update_container(ssh_session: SSHSession, container: LXC) -> SSHExecResponse:
+def update_container(ssh_session: SSHSession, container: LXC) -> SSHExecResponse | str:
     match container.ostype:
         case "debian":
             return ssh_session.exec("apt update && apt upgrade -y")
