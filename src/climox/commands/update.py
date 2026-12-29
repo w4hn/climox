@@ -14,7 +14,7 @@ app = typer.Typer(no_args_is_help=True)
 def container(
         node: Annotated[str, typer.Argument()],
         ids: Annotated[list[int], typer.Argument()],
-        verbose: Annotated[bool, typer.Option(show_default="False", help="Show console output")] = True,
+        verbose: Annotated[bool, typer.Option(help="Show console output")] = False,
         ) -> None:
     """
     updates a container of a pve node by container id
@@ -33,7 +33,7 @@ def container(
                 print(f"updating container {container.id}")
                 prox = establish_ssh_connection(container)
                 response = update_container(prox, container)
-                if not verbose:
+                if verbose:
                     print(response)
                 print(f"{container.id} updated")
                 return
@@ -50,7 +50,7 @@ def main() -> None:
 @app.command()
 def all(
         exclude_ids: Annotated[None | list[int], typer.Option()] = None,
-        verbose: Annotated[bool, typer.Option(show_default="False", help="Show console output")] = True,
+        verbose: Annotated[bool, typer.Option(help="Show console output")] = False,
         ) -> None:
     """
     updates all containers
@@ -64,7 +64,7 @@ def all(
             print(f"updating container {container.id}")
             prox = establish_ssh_connection(container)
             response = update_container(prox, container)
-            if not verbose:
+            if verbose:
                 print(response)
             print(f"{container.id} updated")
             prox.close()
