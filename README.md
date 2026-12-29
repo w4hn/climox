@@ -18,7 +18,6 @@ If you want to try it you will need to have [uv installed](https://docs.astral.s
 Start by cloning this repository:
 ```
 git clone https://github.com/w4hn/climox.git
-
 ```
 change "host" and "user" in src/climox/commands/config.py.
 You also need to add your password for the node login in the .env file.
