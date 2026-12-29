@@ -33,14 +33,14 @@ def container(
         for container in relevant_node.containers:
             if container.id == container_id:
                 if not container.is_running():
-                    print(f"{container.id}-{container.name}: container is not running")
+                    print(f"{container.id}-{container.name}: container is not running\n")
                     continue
                 print(f"{container.id}-{container.name}: updating container")
                 prox = establish_ssh_connection(container)
                 response = update_container(prox, container)
                 if verbose:
                     print(response)
-                print(f"{container.id}-{container.name}: updated")
+                print(f"{container.id}-{container.name}: updated\n")
 
 
 @app.callback(invoke_without_command=True)
@@ -69,7 +69,7 @@ def all(
             response = update_container(prox, container)
             if verbose:
                 print(response)
-            print(f"{container.id}-{container.name}: updated")
+            print(f"{container.id}-{container.name}: updated\n")
             prox.close()
 
 

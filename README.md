@@ -1,17 +1,17 @@
-# Climox
+# climox
 
 >[!warning]
->Climox is a learning project. Use it at your own responsibilty.
+>climox is a learning project. Use it at your own responsibilty.
 
-Climox is a cli tool to update or list or execute commands remotly.
+climox is a cli tool to update or list or execute commands remotly.
 It gets your cluster informations via the REST API with [Proxmoxer](https://proxmoxer.github.io/docs/latest/) and executes commands in the containers via [ssh](https://www.paramiko.org/).
 
 
 ## Install
 
 >[!note]
->Climox currently needs a preconfigured ssh agent to work.
-Climox is still in development. 
+>climox currently needs a preconfigured ssh agent to work.
+climox is still in development. 
 
 If you want to try it you will need to have [uv installed](https://docs.astral.sh/uv/getting-started/installation/).
 
@@ -24,7 +24,7 @@ You also need to add your password for the node login in the .env file.
 
 ## Usage
 
-It is easyiest to run Climox in the virtual environment.
+It is easyiest to run climox in the virtual environment.
 You can start by running the following command in the cloned directory:
 ```
 source .venv/bin/activate
