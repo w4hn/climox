@@ -69,7 +69,7 @@ def all(
             response = update_container(prox, container)
             if verbose:
                 print(response)
-            print(f"{container.id}-{container.name} updated")
+            print(f"{container.id}-{container.name}: updated")
             prox.close()
 
 

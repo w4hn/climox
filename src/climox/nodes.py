@@ -10,16 +10,16 @@ class PVENode:
             qemu: None | list["QEMU"] = None
             ) -> None:
         self.name = name
-        self.containers = containers
-        self.qemu = qemu
+        self.containers = sorted(containers)
+        self.qemu = sorted(qemu)
 
     def __repr__(self) -> str:
         print = f"node: {self.name}"
         print += "\n\t_______________________________"
-        for container in sorted(self.containers):
+        for container in self.containers:
             print += "\n\t" + container.__repr__()
         print += "\n\t_______________________________"
-        for qemu in sorted(self.qemu):
+        for qemu in self.qemu:
             print += "\n\t" + qemu.__repr__()
         print += "\n\t_______________________________"
         return print
