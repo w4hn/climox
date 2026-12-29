@@ -1,7 +1,7 @@
 # Climox
 
 Climox is a cli tool to update or list or execute commands remotly.
-It gets your cluster informations via the REST API with Proxmoxer and executes commands in the containers via ssh.
+It gets your cluster informations via the REST API with [Proxmoxer](https://proxmoxer.github.io/docs/latest/) and executes commands in the containers via [ssh](https://www.paramiko.org/).
 
 >[!warning]
 >Climox is a learning project. Use it at your own responsibilty.
