@@ -3,7 +3,7 @@ from typing import Annotated
 import typer
 from rich import print
 
-from ..nodes import LXC, PVENode, get_pvenode
+from ..nodes import LXC, PVENode, get_cluster
 from ..ssh_paramiko import SSHExecResponse, SSHSession
 from .config import proxmox
 
@@ -19,7 +19,7 @@ def container(
     """
     updates a container of a pve node by container id
     """
-    nodes = get_pvenode(proxmox)
+    nodes = get_cluster(proxmox)
     relevant_node: None | PVENode = None
     for pve_node in nodes:
         if pve_node.name == node:
@@ -55,7 +55,7 @@ def all(
     """
     updates all containers
     """
-    nodes = get_pvenode(proxmox)
+    nodes = get_cluster(proxmox)
 
     for node in nodes:
         for container in node.containers:

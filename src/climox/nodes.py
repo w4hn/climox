@@ -88,7 +88,7 @@ class QEMU:
         return f"{self.id}: {self.status} => {self.name}"
 
 
-def get_pvenode(proxmox: ProxmoxAPI) -> list[PVENode]:
+def get_cluster(proxmox: ProxmoxAPI) -> list[PVENode]:
     nodes: list[PVENode] = []
     for pve_node in proxmox.nodes.get():
         lxc_containers: list[LXC] = []
