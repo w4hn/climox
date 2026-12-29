@@ -37,10 +37,21 @@ Afterwards climox can be used with it's name.
 
 #### Examples 
 
+Show basic help to get the commands:
 ```
 climox --help
 ```
+List all nodes, containers and qemus:
 ```
 climox list
 ```
+Update all nodes, containers and qemus:
+```
+climox update all
+```
+Update container 110 of node "pve"
+```
+climox update container pve 110
+```
+
 
