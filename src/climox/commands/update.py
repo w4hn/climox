@@ -14,7 +14,7 @@ app = typer.Typer(no_args_is_help=True)
 def container(
         node: Annotated[str, typer.Argument()],
         ids: Annotated[list[int], typer.Argument()],
-        verbose: Annotated[bool, typer.Option()] = True,
+        verbose: Annotated[bool, typer.Option(show_default="False", help="Show console output")] = True,
         ) -> None:
     """
     updates a container of a pve node by container id
@@ -50,7 +50,7 @@ def main() -> None:
 @app.command()
 def all(
         exclude_ids: Annotated[None | list[int], typer.Option()] = None,
-        verbose: Annotated[bool, typer.Option()] = True,
+        verbose: Annotated[bool, typer.Option(show_default="False", help="Show console output")] = True,
         ) -> None:
     """
     updates all containers
@@ -83,6 +83,10 @@ def update_container(ssh_session: SSHSession, container: LXC) -> SSHExecResponse
             return ssh_session.exec("apt update && apt upgrade -y")
         case "ubuntu":
             return ssh_session.exec("apt update && apt upgrade -y")
+        case "archlinux":
+            return ssh_session.exec("pacman --no-confirm -Syu")
+        case "fedora":
+            return ssh_session.exec("dnf upgrade --refresh -y")
         case _:
             return f"update not implemented for {container.ostype}"
 
