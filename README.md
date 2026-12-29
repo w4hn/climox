@@ -21,7 +21,7 @@ git clone https://github.com/w4hn/climox.git
 
 ```
 change "host" and "user" in src/climox/commands/config.py.
-you also need to add your password for the node login in the .env file.
+You also need to add your password for the node login in the .env file.
 
 ## Usage
 
