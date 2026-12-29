@@ -25,7 +25,7 @@ You also need to add your password for the node login in the .env file.
 ## Usage
 
 It is easyiest to run Climox in the virtual environment.
-You can start it with the following command:
+You can start by running the following command in the cloned directory:
 ```
 source .venv/bin/activate
 ```
