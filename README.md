@@ -1,3 +1,43 @@
 # Climox
 
-A simple cli tool to update your Proxmox containers.
+Climox is a cli tool to update or list or execute commands remotly.
+It gets your cluster informations via the REST API with Proxmoxer and executes commands in the containers via ssh.
+
+>[!warning]
+>Climox is a learning project. Use it at your own responsibilty.
+
+>[!note]
+>Climox currently needs a preconfigured ssh agent to work.
+
+
+## Install
+
+Climox is still in development. 
+If you want to try it clone this repository.
+```
+git clone https://github.com/w4hn/climox.git
+
+```
+change "host" and "user" in src/climox/commands/config.py.
+you also need to add your password for the node login in the .env file.
+
+## Usage
+
+It is easyiest to run Climox in the virtual environment.
+You can start it with the following command:
+```
+source .venv/bin/activate
+```
+for further informations read the [uv documentation](https://docs.astral.sh/uv/pip/environments/).
+
+Afterwards climox can be used with it's name.
+
+#### Examples 
+
+```
+climox --help
+```
+```
+climox list
+```
+
