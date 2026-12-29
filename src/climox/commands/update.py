@@ -28,16 +28,19 @@ def container(
         raise ValueError("invalid node")
 
     for container_id in ids:
+        if container_id not in relevant_node.containers:
+            print("invalid container")
         for container in relevant_node.containers:
-            if container.id == container_id and container.is_running():
-                print(f"updating container {container.id}")
+            if container.id == container_id:
+                if not container.is_running():
+                    print(f"{container.id}-{container.name}: container is not running")
+                    continue
+                print(f"{container.id}-{container.name}: updating container")
                 prox = establish_ssh_connection(container)
                 response = update_container(prox, container)
                 if verbose:
                     print(response)
-                print(f"{container.id} updated")
-                return
-    print("invalid container id or container is stopped")
+                print(f"{container.id}-{container.name}: updated")
 
 
 @app.callback(invoke_without_command=True)
@@ -61,12 +64,12 @@ def all(
         for container in node.containers:
             if not container.ip_address:
                 continue
-            print(f"updating container {container.id}")
+            print(f"{container.id}-{container.name}: updating container")
             prox = establish_ssh_connection(container)
             response = update_container(prox, container)
             if verbose:
                 print(response)
-            print(f"{container.id} updated")
+            print(f"{container.id}-{container.name} updated")
             prox.close()
 
 
@@ -74,7 +77,7 @@ def establish_ssh_connection(container: LXC) -> SSHSession:
     try:
         return SSHSession(container.ip_address, user="root")
     except ConnectionError as exc:
-        raise RuntimeError(f"Failed to connect to host {container.id}") from exc
+        raise RuntimeError(f"Failed to connect to host {container.id}-{container.name}") from exc
 
 
 def update_container(ssh_session: SSHSession, container: LXC) -> SSHExecResponse | str:
