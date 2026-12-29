@@ -13,7 +13,9 @@ It gets your cluster informations via the REST API with Proxmoxer and executes c
 ## Install
 
 Climox is still in development. 
-If you want to try it clone this repository.
+If you want to try it you will need to have [uv installed](https://docs.astral.sh/uv/getting-started/installation/).
+
+Start by cloning this repository:
 ```
 git clone https://github.com/w4hn/climox.git
 
