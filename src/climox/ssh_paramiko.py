@@ -16,14 +16,11 @@ class SSHExecResponse:
 
     def __repr__(self):
         display = ""
-        if self.stdout:
-            display += self.stdout + "\n"
-        if self.stderr != "":
-            display += self.stderr + "\n"
         if self.exit_status == 0:
-            display += "Success"
+            display += self.stdout
         else:
-            display += "Failed"
+            display += "Failed:"
+            display += self.stderr
 
         return display
 

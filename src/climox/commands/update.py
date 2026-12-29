@@ -1,19 +1,24 @@
 from typing import Annotated
 
 import typer
+from rich import print
 
 from ..nodes import LXC, PVENode, get_pvenode
 from ..ssh_paramiko import SSHExecResponse, SSHSession
 from .config import proxmox
 
-app = typer.Typer()
+app = typer.Typer(no_args_is_help=True)
 
 
 @app.command()
 def container(
         node: Annotated[str, typer.Argument()],
         ids: Annotated[list[int], typer.Argument()],
+        silent: Annotated[bool, typer.Option()] = True,
         ) -> None:
+    """
+    updates a container of a pve node by container id
+    """
     nodes = get_pvenode(proxmox)
     relevant_node: None | PVENode = None
     for pve_node in nodes:
@@ -25,33 +30,43 @@ def container(
     for container_id in ids:
         for container in relevant_node.containers:
             if container.id == container_id and container.is_running():
+                print(f"updating container {container.id}")
                 prox = establish_ssh_connection(container)
                 response = update_container(prox, container)
-                print(response)
+                if not silent:
+                    print(response)
+                print(f"{container.id} updated")
                 return
     print("invalid container id or container is stopped")
 
 
 @app.callback(invoke_without_command=True)
-def main(
-        ctx: typer.Context,
-        exclude_ids: Annotated[None | list[int], typer.Option()] = None,
-        ) -> None:
+def main() -> None:
     """
     updates existing nodes and containers no command updates all running containers
     """
-    if ctx.invoked_subcommand is not None:
-        return
 
+
+@app.command()
+def all(
+        exclude_ids: Annotated[None | list[int], typer.Option()] = None,
+        silent: Annotated[bool, typer.Option()] = True,
+        ) -> None:
+    """
+    updates all containers
+    """
     nodes = get_pvenode(proxmox)
 
     for node in nodes:
         for container in node.containers:
             if not container.ip_address:
                 continue
+            print(f"updating container {container.id}")
             prox = establish_ssh_connection(container)
             response = update_container(prox, container)
-            print(response)
+            if not silent:
+                print(response)
+            print(f"{container.id} updated")
             prox.close()
 
 
