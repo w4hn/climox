@@ -38,6 +38,7 @@ def container(
                 print(f"{container.id}-{container.name}: updating container")
                 prox = establish_ssh_connection(container)
                 response = update_container(prox, container)
+                prox.close()
                 if verbose:
                     print(response)
                 print(f"{container.id}-{container.name}: updated\n")
@@ -67,15 +68,15 @@ def all(
             print(f"{container.id}-{container.name}: updating container")
             prox = establish_ssh_connection(container)
             response = update_container(prox, container)
+            prox.close()
             if verbose:
                 print(response)
             print(f"{container.id}-{container.name}: updated\n")
-            prox.close()
 
 
 def establish_ssh_connection(container: LXC) -> SSHSession:
     try:
-        return SSHSession(container.ip_address, user="root")
+        return SSHSession(container.ip_address)
     except ConnectionError as exc:
         raise RuntimeError(f"Failed to connect to host {container.id}-{container.name}") from exc
 

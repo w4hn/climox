@@ -1,9 +1,12 @@
 import os
 
 import typer
+from dotenv import load_dotenv
 from proxmoxer import ProxmoxAPI
 
 app = typer.Typer()
+
+load_dotenv()
 
 proxmox = ProxmoxAPI(
         host="192.168.1.118",
@@ -13,6 +16,8 @@ proxmox = ProxmoxAPI(
         password=os.environ.get("PROXMOX_PASSWORD"),
         verify_ssl=False
     )
+
+ssh_user = None
 
 
 @app.callback()
