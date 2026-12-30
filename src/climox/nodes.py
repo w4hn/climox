@@ -81,6 +81,9 @@ class LXC:
     def __lt__(self, other) -> bool:
         return self.id < other.id
 
+    def __gt__(self, other) -> bool:
+        return self.id > other.id
+
     def __repr__(self) -> str:
         return f"{self.id}: {self.status.value} => {self.name}"
 
@@ -129,11 +132,7 @@ def get_cluster(proxmox: ProxmoxAPI) -> list[PVENode]:
                 tags=tags,
             )
             if new_container.is_running():
-                interfaces = (
-                    proxmox.nodes(pve_node["node"])
-                    .lxc(container["vmid"])
-                    .interfaces.get()
-                )
+                interfaces = proxmox.nodes(pve_node["node"]).lxc(container["vmid"]).interfaces.get()
                 new_container.ip_address = interfaces[1]["inet"].split("/")[0]
 
             lxc_containers.append(new_container)

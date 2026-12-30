@@ -45,6 +45,16 @@ class TestLXC(unittest.TestCase):
         lxc = LXC(100, "lxc", "stopped", tags=tags)
         self.assertIsNone(lxc.tags)
 
+    def test_lxc_compare(self):
+        lxc = LXC(100, "lxc", "stopped")
+        lxc1 = LXC(101, "lxc", "stopped")
+        lxc2 = LXC(100, "lxc", "stopped")
+        lxc3 = LXC(99, "lxc", "stopped")
+        self.assertEqual(lxc, 100)
+        self.assertEqual(lxc, lxc2)
+        self.assertTrue(lxc < lxc1)
+        self.assertTrue(lxc > lxc3)
+
 
 class TestPVENode(unittest.TestCase):
     def test_node_childless(self):
@@ -70,6 +80,10 @@ class TestPVENode(unittest.TestCase):
         lxc2 = LXC(102, "lxc2", "running")
         pve_node = PVENode("pve", [lxc2, lxc1])
         self.assertListEqual(pve_node.containers, [lxc1, lxc2])
+
+
+class TestGetCluster(unittest.TestCase):
+    pass
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
 #! /bin/bash
 
-ruff check 
+ruff check
 python3 -m unittest discover -s src
