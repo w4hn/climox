@@ -42,8 +42,11 @@ class SSHSession:
         self.ssh_client = self._connect()
 
     def _get_config(self) -> paramiko.SSHConfig:
-        ssh_config_path = os.path.expanduser("~/.ssh/config")
-        return paramiko.SSHConfig.from_path(ssh_config_path)
+        try:
+            ssh_config_path = os.path.expanduser("~/.ssh/config")
+            return paramiko.SSHConfig.from_path(ssh_config_path)
+        except FileNotFoundError:
+            raise FileNotFoundError("no ssh config found")
 
     def _get_pkey_from_agent(self) -> None:
         host = self.config.lookup(self.host)
