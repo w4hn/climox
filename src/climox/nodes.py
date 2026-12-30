@@ -1,4 +1,11 @@
+from enum import Enum
+
 from proxmoxer import ProxmoxAPI
+
+
+class LXCStatus(Enum):
+    RUNNING = "running"
+    STOPPED = "stopped"
 
 
 class PVENode:
@@ -41,10 +48,19 @@ class LXC:
             ) -> None:
         self.id = id
         self.name = name
-        self.status = status
+        self.status: LXCStatus = self._get_status(status)
         self.ip_address = ip_address
         self.ostype = ostype
         self.tags = self._tags_to_list(tags)
+
+    def _get_status(self, status: str) -> LXCStatus:
+        match status:
+            case "running":
+                return LXCStatus.RUNNING
+            case "stopped":
+                return LXCStatus.STOPPED
+            case _:
+                raise ValueError("invalid lxc status")
 
     def _tags_to_list(self, tags) -> None | list[str]:
         if not tags or tags == " ":
@@ -53,7 +69,7 @@ class LXC:
         return tags_list
 
     def is_running(self) -> bool:
-        return self.status == "running"
+        return self.status == LXCStatus.RUNNING
 
     def __eq__(self, other) -> bool:
         if isinstance(other, LXC):
@@ -66,7 +82,7 @@ class LXC:
         return self.id < other.id
 
     def __repr__(self) -> str:
-        return f"{self.id}: {self.status} => {self.name}"
+        return f"{self.id}: {self.status.value} => {self.name} {self.ip_address}"
 
 
 class QEMU:
@@ -112,7 +128,7 @@ def get_cluster(proxmox: ProxmoxAPI) -> list[PVENode]:
                     ostype=os,
                     tags=tags,
                     )
-            if new_container.status == "running":
+            if new_container.status == LXCStatus.RUNNING: 
                 interfaces = proxmox.nodes(pve_node["node"]).lxc(container["vmid"]).interfaces.get()
                 new_container.ip_address = interfaces[1]["inet"].split("/")[0]
 

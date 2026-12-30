@@ -1,6 +1,6 @@
 import unittest
 
-from climox.nodes import LXC, PVENode
+from climox.nodes import LXC, LXCStatus, PVENode
 
 
 class TestLXC(unittest.TestCase):
@@ -8,7 +8,18 @@ class TestLXC(unittest.TestCase):
         lxc = LXC(100, "lxc", "stopped")
         self.assertEqual(lxc.id, 100)
         self.assertEqual(lxc.name, "lxc")
-        self.assertEqual(lxc.status, "stopped")
+
+    def test_lxc_status(self):
+        lxc = LXC(100, "lxc", "running")
+        self.assertEqual(lxc.status, LXCStatus.RUNNING)
+        lxc = LXC(100, "lxc", "stopped")
+        self.assertEqual(lxc.status, LXCStatus.STOPPED)
+        with self.assertRaises(ValueError):
+            lxc = LXC(100, "lxc", "invalid")
+        with self.assertRaises(ValueError):
+            lxc = LXC(100, "lxc", None)
+        with self.assertRaises(ValueError):
+            lxc = LXC(100, "lxc", "")
 
     def test_lxc_is_running(self):
         lxc = LXC(100, "lxc", "stopped")
