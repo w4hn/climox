@@ -1,18 +1,47 @@
 import unittest
 
-from ..src.climox.nodes import PVENode
+from climox.nodes import LXC, PVENode
+
+
+class TestLXC(unittest.TestCase):
+    def test_lxc(self):
+        lxc = LXC(100, "lxc", "stopped")
+        self.assertEqual(lxc.id, 100)
+        self.assertEqual(lxc.name, "lxc")
+        self.assertEqual(lxc.status, "stopped")
+
+    def test_lxc_is_running(self):
+        lxc = LXC(100, "lxc", "stopped")
+        self.assertFalse(lxc.is_running())
+        lxc = LXC(100, "lxc", "running")
+        self.assertTrue(lxc.is_running())
 
 
 class TestPVENode(unittest.TestCase):
-    def test_new(self):
-        pve_node = PVENode(100, "pve", [])
-        self.assertEqual(
-                pve_node.id,
-                100
-                )
+    def test_node_childless(self):
+        pve_node = PVENode("pve")
+        self.assertEqual(pve_node.name, "pve")
+        self.assertEqual(pve_node.containers, None)
+        self.assertEqual(pve_node.qemu, None)
+        pve_node = PVENode("pve", containers=[])
+        self.assertEqual(pve_node.name, "pve")
+        self.assertEqual(pve_node.containers, [])
+        self.assertEqual(pve_node.qemu, None)
+        pve_node = PVENode("pve", qemu=[])
+        self.assertEqual(pve_node.name, "pve")
+        self.assertEqual(pve_node.containers, None)
+        self.assertEqual(pve_node.qemu, [])
+        pve_node = PVENode("pve", containers=[], qemu=[])
+        self.assertEqual(pve_node.name, "pve")
+        self.assertEqual(pve_node.containers, [])
+        self.assertEqual(pve_node.qemu, [])
+
+    def test_node_sorting(self):
+        lxc1 = LXC(101, "lxc1", "running")
+        lxc2 = LXC(102, "lxc2", "running")
+        pve_node = PVENode("pve", [lxc2, lxc1])
+        self.assertListEqual(pve_node.containers, [lxc1, lxc2])
 
 
 if __name__ == "__main__":
     unittest.main()
-
-

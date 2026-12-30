@@ -1,4 +1,3 @@
-
 from proxmoxer import ProxmoxAPI
 
 
@@ -10,8 +9,13 @@ class PVENode:
             qemu: None | list["QEMU"] = None
             ) -> None:
         self.name = name
-        self.containers = sorted(containers)
-        self.qemu = sorted(qemu)
+        self.containers = self._sort_vms(containers)
+        self.qemu = self._sort_vms(qemu)
+
+    def _sort_vms(self, vms: None | list) -> None | list:
+        if vms:
+            return sorted(vms)
+        return vms
 
     def __repr__(self) -> str:
         print = f"node: {self.name}"
@@ -28,7 +32,7 @@ class PVENode:
 class LXC:
     def __init__(
             self,
-            id: str,
+            id: int,
             name: str,
             status: str,
             ip_address: None | str = None,
@@ -68,7 +72,7 @@ class LXC:
 class QEMU:
     def __init__(
             self,
-            id: str,
+            id: int,
             name: str,
             status: str,
             ) -> None:
