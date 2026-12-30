@@ -4,12 +4,7 @@ import paramiko
 
 
 class SSHExecResponse:
-    def __init__(
-            self,
-            stdout: str,
-            stderr: str,
-            exit_status: int
-            ) -> None:
+    def __init__(self, stdout: str, stderr: str, exit_status: int) -> None:
         self.stdout = stdout
         self.stderr = stderr
         self.exit_status = exit_status
@@ -27,14 +22,14 @@ class SSHExecResponse:
 
 class SSHSession:
     def __init__(
-            self,
-            host: str,
-            user: None | str = "root",
-            password: None | str = None,
-            private_key_file: None | str = None,
-            timeout: int = 5,
-            port: int = 22
-            ) -> None:
+        self,
+        host: str,
+        user: None | str = "root",
+        password: None | str = None,
+        private_key_file: None | str = None,
+        timeout: int = 5,
+        port: int = 22,
+    ) -> None:
         self.host = host
         self.user = user
         self.password = password

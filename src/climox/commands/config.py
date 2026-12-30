@@ -9,13 +9,13 @@ app = typer.Typer()
 load_dotenv()
 
 proxmox = ProxmoxAPI(
-        host="192.168.1.118",
-        user="root@pam",
-        #backend="ssh_paramiko",
-        # sudo=True,
-        password=os.environ.get("PROXMOX_PASSWORD"),
-        verify_ssl=False
-    )
+    host="192.168.1.118",
+    user="root@pam",
+    # backend="ssh_paramiko",
+    # sudo=True,
+    password=os.environ.get("PROXMOX_PASSWORD"),
+    verify_ssl=False,
+)
 
 
 @app.callback()

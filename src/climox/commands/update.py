@@ -12,10 +12,10 @@ app = typer.Typer(no_args_is_help=True)
 
 @app.command()
 def container(
-        node: Annotated[str, typer.Argument()],
-        ids: Annotated[list[int], typer.Argument()],
-        verbose: Annotated[bool, typer.Option(help="Show console output")] = False,
-        ) -> None:
+    node: Annotated[str, typer.Argument()],
+    ids: Annotated[list[int], typer.Argument()],
+    verbose: Annotated[bool, typer.Option(help="Show console output")] = False,
+) -> None:
     """
     updates a container of a pve node by container id
     """
@@ -45,7 +45,9 @@ def container(
 
 
 @app.command()
-def all(verbose: Annotated[bool, typer.Option(help="Show console output")] = False) -> None:
+def all(
+    verbose: Annotated[bool, typer.Option(help="Show console output")] = False,
+) -> None:
     """
     updates all containers
     """

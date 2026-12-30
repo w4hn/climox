@@ -30,17 +30,11 @@ class TestLXC(unittest.TestCase):
     def test_lxc_tags_to_list(self):
         tags = "community-scrips;server"
         lxc = LXC(100, "lxc", "stopped", tags=tags)
-        self.assertListEqual(
-                lxc.tags,
-                ["community-scrips", "server"]
-            )
+        self.assertListEqual(lxc.tags, ["community-scrips", "server"])
 
         tags = "community-scrips;server;docker"
         lxc = LXC(100, "lxc", "stopped", tags=tags)
-        self.assertListEqual(
-                lxc.tags,
-                ["community-scrips", "server", "docker"]
-                )
+        self.assertListEqual(lxc.tags, ["community-scrips", "server", "docker"])
 
     def test_lxc_tags_none(self):
         tags = " "

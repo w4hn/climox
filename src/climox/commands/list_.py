@@ -24,10 +24,10 @@ def main(ctx: typer.Context):
 
 @app.command()
 def container(
-        pve_node: Annotated[str, typer.Argument()],
-        ids: Annotated[None | list[int], typer.Argument()] = None,
-        name: Annotated[str, typer.Option()] = "",
-        ) -> None:
+    pve_node: Annotated[str, typer.Argument()],
+    ids: Annotated[None | list[int], typer.Argument()] = None,
+    name: Annotated[str, typer.Option()] = "",
+) -> None:
     # i hate everything here
     # maybe change to handle the arguments in the function
     # instead of with --name and ids

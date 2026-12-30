@@ -10,11 +10,11 @@ class LXCStatus(Enum):
 
 class PVENode:
     def __init__(
-            self,
-            name: str,
-            containers: None | list["LXC"] = None,
-            qemu: None | list["QEMU"] = None
-            ) -> None:
+        self,
+        name: str,
+        containers: None | list["LXC"] = None,
+        qemu: None | list["QEMU"] = None,
+    ) -> None:
         self.name = name
         self.containers = self._sort_vms(containers)
         self.qemu = self._sort_vms(qemu)
@@ -38,14 +38,14 @@ class PVENode:
 
 class LXC:
     def __init__(
-            self,
-            id: int,
-            name: str,
-            status: str,
-            ip_address: None | str = None,
-            ostype: None | str = None,
-            tags: None | str = None,
-            ) -> None:
+        self,
+        id: int,
+        name: str,
+        status: str,
+        ip_address: None | str = None,
+        ostype: None | str = None,
+        tags: None | str = None,
+    ) -> None:
         self.id = id
         self.name = name
         self.status: LXCStatus = self._get_status(status)
@@ -82,16 +82,16 @@ class LXC:
         return self.id < other.id
 
     def __repr__(self) -> str:
-        return f"{self.id}: {self.status.value} => {self.name}" 
+        return f"{self.id}: {self.status.value} => {self.name}"
 
 
 class QEMU:
     def __init__(
-            self,
-            id: int,
-            name: str,
-            status: str,
-            ) -> None:
+        self,
+        id: int,
+        name: str,
+        status: str,
+    ) -> None:
         self.id = id
         self.name = name
         self.status = status
@@ -116,30 +116,34 @@ def get_cluster(proxmox: ProxmoxAPI) -> list[PVENode]:
         for container in proxmox.nodes(pve_node["node"]).lxc.get():
             # TODO: check if new container without any tags works
             try:
-                tags = container['tags']
+                tags = container["tags"]
             except KeyError:
                 tags = None
             config = proxmox.nodes(pve_node["node"]).lxc(container["vmid"]).config.get()
             os = config["ostype"]
             new_container = LXC(
-                    container['vmid'],
-                    container['name'],
-                    container['status'],
-                    ostype=os,
-                    tags=tags,
-                    )
+                container["vmid"],
+                container["name"],
+                container["status"],
+                ostype=os,
+                tags=tags,
+            )
             if new_container.is_running():
-                interfaces = proxmox.nodes(pve_node["node"]).lxc(container["vmid"]).interfaces.get()
+                interfaces = (
+                    proxmox.nodes(pve_node["node"])
+                    .lxc(container["vmid"])
+                    .interfaces.get()
+                )
                 new_container.ip_address = interfaces[1]["inet"].split("/")[0]
 
             lxc_containers.append(new_container)
 
         for qemu in proxmox.nodes(pve_node["node"]).qemu.get():
             new_qemu = QEMU(
-                    qemu['vmid'],
-                    qemu['name'],
-                    qemu['status'],
-                    )
+                qemu["vmid"],
+                qemu["name"],
+                qemu["status"],
+            )
             lxc_qemu.append(new_qemu)
 
         pve_node = PVENode(pve_node["node"], lxc_containers, lxc_qemu)
