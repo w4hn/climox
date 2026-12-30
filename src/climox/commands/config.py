@@ -17,8 +17,6 @@ proxmox = ProxmoxAPI(
         verify_ssl=False
     )
 
-ssh_user = None
-
 
 @app.callback()
 def main():

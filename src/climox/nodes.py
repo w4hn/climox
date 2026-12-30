@@ -82,7 +82,7 @@ class LXC:
         return self.id < other.id
 
     def __repr__(self) -> str:
-        return f"{self.id}: {self.status.value} => {self.name} {self.ip_address}"
+        return f"{self.id}: {self.status.value} => {self.name}" 
 
 
 class QEMU:
