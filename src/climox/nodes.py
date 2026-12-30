@@ -128,7 +128,7 @@ def get_cluster(proxmox: ProxmoxAPI) -> list[PVENode]:
                     ostype=os,
                     tags=tags,
                     )
-            if new_container.status == LXCStatus.RUNNING: 
+            if new_container.is_running():
                 interfaces = proxmox.nodes(pve_node["node"]).lxc(container["vmid"]).interfaces.get()
                 new_container.ip_address = interfaces[1]["inet"].split("/")[0]
 

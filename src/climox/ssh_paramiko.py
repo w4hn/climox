@@ -88,6 +88,9 @@ class SSHSession:
         return ssh_client
 
     def exec(self, command) -> SSHExecResponse:
+        """
+        executes a shell command
+        """
         session = self.ssh_client.get_transport().open_session()
         session.exec_command(command)
         stdout = session.makefile("rb", -1).read().decode()

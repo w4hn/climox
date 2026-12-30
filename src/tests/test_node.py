@@ -27,6 +27,30 @@ class TestLXC(unittest.TestCase):
         lxc = LXC(100, "lxc", "running")
         self.assertTrue(lxc.is_running())
 
+    def test_lxc_tags_to_list(self):
+        tags = "community-scrips;server"
+        lxc = LXC(100, "lxc", "stopped", tags=tags)
+        self.assertListEqual(
+                lxc.tags,
+                ["community-scrips", "server"]
+            )
+
+        tags = "community-scrips;server;docker"
+        lxc = LXC(100, "lxc", "stopped", tags=tags)
+        self.assertListEqual(
+                lxc.tags,
+                ["community-scrips", "server", "docker"]
+                )
+
+    def test_lxc_tags_none(self):
+        tags = " "
+        lxc = LXC(100, "lxc", "stopped", tags=tags)
+        self.assertIsNone(lxc.tags)
+
+        tags = None
+        lxc = LXC(100, "lxc", "stopped", tags=tags)
+        self.assertIsNone(lxc.tags)
+
 
 class TestPVENode(unittest.TestCase):
     def test_node_childless(self):

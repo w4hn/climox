@@ -44,18 +44,8 @@ def container(
                 print(f"{container.id}-{container.name}: updated\n")
 
 
-@app.callback(invoke_without_command=True)
-def main() -> None:
-    """
-    updates existing nodes and containers no command updates all running containers
-    """
-
-
 @app.command()
-def all(
-        exclude_ids: Annotated[None | list[int], typer.Option()] = None,
-        verbose: Annotated[bool, typer.Option(help="Show console output")] = False,
-        ) -> None:
+def all(verbose: Annotated[bool, typer.Option(help="Show console output")] = False) -> None:
     """
     updates all containers
     """
@@ -72,6 +62,13 @@ def all(
             if verbose:
                 print(response)
             print(f"{container.id}-{container.name}: updated\n")
+
+
+@app.callback(invoke_without_command=True)
+def main() -> None:
+    """
+    updates existing nodes and containers no command updates all running containers
+    """
 
 
 def establish_ssh_connection(container: LXC) -> SSHSession:
