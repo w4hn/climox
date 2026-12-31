@@ -19,7 +19,7 @@ def main():
 @app.command()
 def all() -> None:
     """
-    lists a nodes, containers and qemus in the Proxmox cluster
+    lists nodes, containers and qemus in the Proxmox cluster
     """
     nodes: list[PVENode] = get_cluster()
     for node in nodes:

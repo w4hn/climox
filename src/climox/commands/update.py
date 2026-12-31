@@ -37,7 +37,7 @@ def container(
     verbose: Annotated[bool, typer.Option(help="Show console output")] = False,
 ) -> None:
     """
-    updates a container of a pve node by container id
+    updates a container of a node by container id
     """
     nodes = get_cluster()
     relevant_node: None | PVENode = None
@@ -62,7 +62,7 @@ def node(
     verbose: Annotated[bool, typer.Option()] = False,
 ) -> None:
     """
-    updates all containers in a Proxmox node
+    updates all containers in a node
     """
     nodes = get_cluster()
     node_names = get_pve_node_names()
