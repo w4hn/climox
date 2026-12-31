@@ -9,14 +9,18 @@ from ..proxmox_requests import get_cluster, get_pve_node, get_pve_node_names
 app = typer.Typer()
 
 
-@app.callback(invoke_without_command=True)
-def main(ctx: typer.Context):
+@app.callback(no_args_is_help=True)
+def main():
     """
-    lists existing nodes and containers
+    lists existing nodes, containers and qemus
     """
-    if ctx.invoked_subcommand is not None:
-        return
 
+
+@app.command()
+def all() -> None:
+    """
+    lists a nodes, containers and qemus in the Proxmox cluster
+    """
     nodes: list[PVENode] = get_cluster()
     for node in nodes:
         print(node)
@@ -24,23 +28,32 @@ def main(ctx: typer.Context):
 
 @app.command()
 def nodes() -> None:
+    """
+    lists nodes in cluster
+    """
     node_names = get_pve_node_names()
     for node_name in node_names:
         print(node_name)
 
 
-@app.command()
+@app.command(no_args_is_help=True)
 def node(node_name: Annotated[str, typer.Argument()]) -> None:
+    """
+    lists a specific node
+    """
     node = get_pve_node(node_name)
     print(node)
 
 
-@app.command()
+@app.command(no_args_is_help=True)
 def container(
     pve_node: Annotated[str, typer.Argument()],
     ids: Annotated[None | list[int], typer.Argument()] = None,
     name: Annotated[str, typer.Option()] = "",
 ) -> None:
+    """
+    lists a specific container from a node
+    """
     node = get_pve_node(pve_node)
     if ids is None:
         if name in node.containers:

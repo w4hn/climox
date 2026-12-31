@@ -10,7 +10,36 @@ from ..ssh_paramiko import SSHExecResponse, SSHSession
 app = typer.Typer(no_args_is_help=True)
 
 
+@app.callback(invoke_without_command=True)
+def main() -> None:
+    """
+    updates existing nodes and containers
+    """
+
+
 @app.command()
+def all(
+    verbose: Annotated[bool, typer.Option(help="Show console output")] = False,
+) -> None:
+    """
+    updates all containers
+    """
+    nodes = get_cluster()
+
+    for node in nodes:
+        for container in node.containers:
+            if not container.ip_address:
+                continue
+            print(f"{container.id}-{container.name}: updating container")
+            prox = establish_ssh_connection(container)
+            response = update_container(prox, container)
+            prox.close()
+            if verbose:
+                print(response)
+            print(f"{container.id}-{container.name}: updated\n")
+
+
+@app.command(no_args_is_help=True)
 def container(
     node: Annotated[str, typer.Argument()],
     ids: Annotated[list[int], typer.Argument()],
@@ -42,35 +71,6 @@ def container(
                 if verbose:
                     print(response)
                 print(f"{container.id}-{container.name}: updated\n")
-
-
-@app.command()
-def all(
-    verbose: Annotated[bool, typer.Option(help="Show console output")] = False,
-) -> None:
-    """
-    updates all containers
-    """
-    nodes = get_cluster()
-
-    for node in nodes:
-        for container in node.containers:
-            if not container.ip_address:
-                continue
-            print(f"{container.id}-{container.name}: updating container")
-            prox = establish_ssh_connection(container)
-            response = update_container(prox, container)
-            prox.close()
-            if verbose:
-                print(response)
-            print(f"{container.id}-{container.name}: updated\n")
-
-
-@app.callback(invoke_without_command=True)
-def main() -> None:
-    """
-    updates existing nodes and containers no command updates all running containers
-    """
 
 
 def establish_ssh_connection(container: LXC) -> SSHSession:
