@@ -1,6 +1,5 @@
-from nodes import LXC, QEMU, PVENode
-
 from .commands.config import proxmox
+from .nodes import LXC, QEMU, PVENode
 
 
 def get_pve_node_names() -> list[str]:
@@ -13,7 +12,7 @@ def get_pve_node_names() -> list[str]:
 
 
 def get_pve_node(node_name: str) -> PVENode:
-    node_names = get_pve_node_names(proxmox)
+    node_names = get_pve_node_names()
 
     if node_name not in node_names:
         raise KeyError("invalid node name")
@@ -24,10 +23,10 @@ def get_pve_node(node_name: str) -> PVENode:
     qemus = proxmox.nodes(node_name).qemu.get()
 
     for container in containers:
-        new_container = get_container_info(proxmox, node_name, container)
+        new_container = get_container_info(node_name, container)
         pve_containers.append(new_container)
     for qemu in qemus:
-        new_qemu = get_qemu_info(proxmox, node_name, qemu)
+        new_qemu = get_qemu_info(node_name, qemu)
         pve_qemus.append(new_qemu)
 
     return PVENode(node_name, pve_containers, pve_qemus)
@@ -58,9 +57,9 @@ def get_qemu_info(node_name: str, qemu: dict) -> QEMU:
 
 def get_cluster() -> list[PVENode]:
     pve_nodes: list[PVENode] = []
-    node_names = get_pve_node_names(proxmox)
+    node_names = get_pve_node_names()
     for node_name in node_names:
-        pve_node = get_pve_node(proxmox, node_name)
+        pve_node = get_pve_node(node_name)
         pve_nodes.append(pve_node)
 
     return pve_nodes

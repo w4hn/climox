@@ -5,7 +5,6 @@ from rich import print
 
 from ..nodes import PVENode
 from ..proxmox_requests import get_cluster, get_pve_node, get_pve_node_names
-from .config import proxmox
 
 app = typer.Typer()
 
@@ -18,21 +17,21 @@ def main(ctx: typer.Context):
     if ctx.invoked_subcommand is not None:
         return
 
-    nodes: list[PVENode] = get_cluster(proxmox)
+    nodes: list[PVENode] = get_cluster()
     for node in nodes:
         print(node)
 
 
 @app.command()
 def nodes() -> None:
-    node_names = get_pve_node_names(proxmox)
+    node_names = get_pve_node_names()
     for node_name in node_names:
         print(node_name)
 
 
 @app.command()
 def node(node_name: Annotated[str, typer.Argument()]) -> None:
-    node = get_pve_node(proxmox, node_name)
+    node = get_pve_node(node_name)
     print(node)
 
 
@@ -42,7 +41,7 @@ def container(
     ids: Annotated[None | list[int], typer.Argument()] = None,
     name: Annotated[str, typer.Option()] = "",
 ) -> None:
-    node = get_pve_node(proxmox, pve_node)
+    node = get_pve_node(pve_node)
     if ids is None:
         if name in node.containers:
             for container in node.containers:
