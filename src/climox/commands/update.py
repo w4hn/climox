@@ -3,7 +3,8 @@ from typing import Annotated
 import typer
 from rich import print
 
-from ..nodes import LXC, PVENode, get_cluster
+from ..nodes import LXC, PVENode
+from ..proxmox_requests import get_cluster
 from ..ssh_paramiko import SSHExecResponse, SSHSession
 from .config import proxmox
 

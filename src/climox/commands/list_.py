@@ -3,7 +3,8 @@ from typing import Annotated
 import typer
 from rich import print
 
-from ..nodes import PVENode, get_cluster
+from ..nodes import PVENode
+from ..proxmox_requests import get_cluster, get_pve_node, get_pve_node_names
 from .config import proxmox
 
 app = typer.Typer()
@@ -23,15 +24,25 @@ def main(ctx: typer.Context):
 
 
 @app.command()
+def nodes() -> None:
+    node_names = get_pve_node_names(proxmox)
+    for node_name in node_names:
+        print(node_name)
+
+
+@app.command()
+def node(node_name: Annotated[str, typer.Argument()]) -> None:
+    node = get_pve_node(proxmox, node_name)
+    print(node)
+
+
+@app.command()
 def container(
     pve_node: Annotated[str, typer.Argument()],
     ids: Annotated[None | list[int], typer.Argument()] = None,
     name: Annotated[str, typer.Option()] = "",
 ) -> None:
-    # i hate everything here
-    # maybe change to handle the arguments in the function
-    # instead of with --name and ids
-    node: list[PVENode] = get_cluster(proxmox)
+    node = get_pve_node(proxmox, pve_node)
     if ids is None:
         if name in node.containers:
             for container in node.containers:
