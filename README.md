@@ -46,7 +46,7 @@ climox --help
 List all nodes, containers and qemus:
 
 ```
-climox list
+climox list all
 ```
 
 Update all nodes, containers and qemus:
