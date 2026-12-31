@@ -4,7 +4,7 @@ import typer
 from rich import print
 
 from ..nodes import LXC, PVENode
-from ..proxmox_requests import get_cluster
+from ..proxmox_requests import get_cluster, get_pve_node_names
 from ..ssh_paramiko import SSHExecResponse, SSHSession
 
 app = typer.Typer(no_args_is_help=True)
@@ -27,16 +27,7 @@ def all(
     nodes = get_cluster()
 
     for node in nodes:
-        for container in node.containers:
-            if not container.ip_address:
-                continue
-            print(f"{container.id}-{container.name}: updating container")
-            prox = establish_ssh_connection(container)
-            response = update_container(prox, container)
-            prox.close()
-            if verbose:
-                print(response)
-            print(f"{container.id}-{container.name}: updated\n")
+        update_node(node, verbose)
 
 
 @app.command(no_args_is_help=True)
@@ -60,17 +51,47 @@ def container(
         if container_id not in relevant_node.containers:
             print("invalid container")
         for container in relevant_node.containers:
-            if container.id == container_id:
-                if not container.is_running():
-                    print(f"{container.id}-{container.name}: container is not running\n")
-                    continue
-                print(f"{container.id}-{container.name}: updating container")
-                prox = establish_ssh_connection(container)
-                response = update_container(prox, container)
-                prox.close()
-                if verbose:
-                    print(response)
-                print(f"{container.id}-{container.name}: updated\n")
+            if container.id != container_id:
+                continue
+            update_container(container, verbose)
+
+
+@app.command()
+def node(
+    node: Annotated[str, typer.Argument()],
+    verbose: Annotated[bool, typer.Option()] = False,
+) -> None:
+    """
+    updates all containers in a Proxmox node
+    """
+    nodes = get_cluster()
+    node_names = get_pve_node_names()
+    if node not in node_names:
+        print("invalid node")
+    for pve_node in nodes:
+        if pve_node.name != node:
+            continue
+        update_node(pve_node, verbose)
+
+
+def update_node(node: PVENode, verbose: bool) -> None:
+    for container in node.containers:
+        if not container.is_running():
+            continue
+        update_container(container, verbose)
+
+
+def update_container(container: LXC, verbose: bool) -> None:
+    if not container.is_running():
+        print(f"{container.id}-{container.name}: container is not running\n")
+        return
+    print(f"{container.id}-{container.name}: updating container")
+    prox = establish_ssh_connection(container)
+    response = update_container_os(prox, container)
+    prox.close()
+    if verbose:
+        print(response)
+    print(f"{container.id}-{container.name}: updated\n")
 
 
 def establish_ssh_connection(container: LXC) -> SSHSession:
@@ -80,7 +101,7 @@ def establish_ssh_connection(container: LXC) -> SSHSession:
         raise RuntimeError(f"Failed to connect to host {container.id}-{container.name}") from exc
 
 
-def update_container(ssh_session: SSHSession, container: LXC) -> SSHExecResponse | str:
+def update_container_os(ssh_session: SSHSession, container: LXC) -> SSHExecResponse | str:
     match container.ostype:
         case "debian":
             return ssh_session.exec("apt update && apt upgrade -y")
