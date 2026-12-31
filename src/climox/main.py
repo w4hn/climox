@@ -1,7 +1,7 @@
 import typer
 
 from .commands.config import app as config_app
-from .commands.list_ import app as list_app
+from .commands.list import app as list_app
 from .commands.update import app as update_app
 
 app = typer.Typer(no_args_is_help=True)
