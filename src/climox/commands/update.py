@@ -6,25 +6,35 @@ from rich import print
 from ..nodes import LXC, PVENode
 from ..proxmox_requests import get_cluster, get_pve_node_names
 from ..ssh_paramiko import SSHExecResponse, SSHSession
+from .config import get_password, login, read_config
 
 app = typer.Typer(no_args_is_help=True)
 
 
 @app.callback(invoke_without_command=True)
-def main() -> None:
+def main(
+    ctx: typer.Context,
+    password: Annotated[str | None, typer.Option(envvar="PROXMOX_PASSWORD", hidden=True)] = None,
+    dev: Annotated[bool, typer.Option("--dev", "-d", hidden=True)] = False,
+) -> None:
     """
     updates existing nodes and containers
     """
+    if ctx.invoked_subcommand:
+        config = read_config()
+        password = get_password(dev, config)
+        global proxmox
+        proxmox = login(password)
 
 
 @app.command()
 def all(
-    verbose: Annotated[bool, typer.Option(help="Show console output")] = False,
+    verbose: Annotated[bool, typer.Option("--verbose", "-d", help="Show console output")] = False,
 ) -> None:
     """
     updates all containers
     """
-    nodes = get_cluster()
+    nodes = get_cluster(proxmox)
 
     for node in nodes:
         update_node(node, verbose)
@@ -34,12 +44,12 @@ def all(
 def container(
     node: Annotated[str, typer.Argument()],
     ids: Annotated[list[int], typer.Argument()],
-    verbose: Annotated[bool, typer.Option(help="Show console output")] = False,
+    verbose: Annotated[bool, typer.Option("--verbose", "-d", help="Show console output")] = False,
 ) -> None:
     """
     updates a container of a node by container id
     """
-    nodes = get_cluster()
+    nodes = get_cluster(proxmox)
     relevant_node: None | PVENode = None
     for pve_node in nodes:
         if pve_node.name == node:
@@ -59,13 +69,13 @@ def container(
 @app.command()
 def node(
     node: Annotated[str, typer.Argument()],
-    verbose: Annotated[bool, typer.Option()] = False,
+    verbose: Annotated[bool, typer.Option("--verbose", "-d", help="Show console output")] = False,
 ) -> None:
     """
     updates all containers in a node
     """
-    nodes = get_cluster()
-    node_names = get_pve_node_names()
+    nodes = get_cluster(proxmox)
+    node_names = get_pve_node_names(proxmox)
     if node not in node_names:
         print("invalid node")
     for pve_node in nodes:

@@ -25,15 +25,32 @@ You also need to add your password for the node login in the .env file.
 ## Usage
 
 It is easyiest to run climox in the virtual environment.
-You can start by running the following command in the cloned directory:
+You can start by running the following commands in the cloned directory:
 
 ```
+uv sync
 source .venv/bin/activate
 ```
 
 for further informations read the [uv documentation](https://docs.astral.sh/uv/pip/environments/).
-
 Afterwards climox can be used with it's name.
+
+#### Initial configuration
+
+climox will create a config file in ~/.config/climox/ witch you need to adjust to your needs. You can either do it directly in the file or via the cli:
+
+```
+climox config change --host "ip-of-your-proxmox-node"
+```
+
+changes the ip on which climox makes its api calls.
+to show your current config you can simply type:
+
+```
+climox config list
+```
+
+Use_ssh is the option to make api calls via ssh. It is however not recommended as it is really slow.
 
 #### Examples
 
